@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mirror's Edge Map Manager
+Comment=Download, install and manage custom maps for Mirror's Edge
+Exec=mirrors-edge-map-manager
+Icon=mirrors-edge-map-manager
+Categories=Game;Utility;
+Terminal=false

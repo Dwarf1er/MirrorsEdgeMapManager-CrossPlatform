@@ -429,3 +429,6 @@ FodyWeavers.xsd
 
 # Local runtime config
 **/memm.ini
+
+# Packaging output
+dist/
