@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The release step below would turn an existing release back into a draft and replace its download.
+      - name: Stop if the tag already has a release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $output = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>&1 | Out-String
+          if ($LASTEXITCODE -eq 0) {
+            throw "A release for $env:GITHUB_REF_NAME already exists. Delete it, or push a new tag."
+          }
+          if ($output -notmatch 'release not found') {
+            throw "Could not check for an existing release: $output"
+          }
+          exit 0
+
+      # A beta tag such as 2.2.0-beta1 publishes the version it leads up to.
+      - name: Stop if the tag does not match the app version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content MirrorsEdgeMapManager/MirrorsEdgeMapManager.csproj
+          $version = @($project.Project.PropertyGroup | Where-Object { $_.Version } | ForEach-Object { $_.Version })[0]
+          $tagVersion = $env:GITHUB_REF_NAME -replace '-.*$', ''
+          if ($tagVersion -ne $version) {
+            throw "Tag $env:GITHUB_REF_NAME does not match version $version in MirrorsEdgeMapManager.csproj."
+          }
+
+  build:
+    needs: verify
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub release with assets
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          draft: true
+          # Every tag of this build has a suffix such as -avalonia.1, so only test builds count as pre-releases.
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-rc') }}
+          generate_release_notes: true

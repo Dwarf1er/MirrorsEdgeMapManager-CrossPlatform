@@ -1,0 +1,8 @@
+# Fork: upstream files that the fork owns outright, so an upstream merge keeps the fork's version.
+# Needs `git config merge.ours.driver true`, which tools/upstream-sync.sh sets. The script lists upstream's changes to them to port by hand.
+README.md                                                   merge=ours
+.vscode/launch.json                                         merge=ours
+.vscode/tasks.json                                          merge=ours
+
+# Fork: line lists that both sides add to, so an upstream merge keeps every line.
+.gitignore                                                  merge=union
