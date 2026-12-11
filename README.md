@@ -25,6 +25,10 @@ in Steam's Proton, or another Wine prefix.
 > Each version is named after the upstream release it is based on, such as `2.1.0-avalonia.1`.
 > It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeMapManager/releases) gets new releases first.
 
+<p align="center">
+  <img alt="Map Manager on Linux, with two custom maps selected and the details of Daybreak showing" width="880" src=".github/assets/screenshots/main.png" />
+</p>
+
 ## Table of Contents
 
 <!-- mtoc-start -->
