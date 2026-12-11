@@ -47,6 +47,8 @@ When upstream adds a WPF file, add it there and give it a counterpart.
 
 The script also lists upstream changes to files that the fork owns outright, where the merge keeps the fork's version
 (`merge=ours` in `.gitattributes`): `README.md` and `.vscode/`. Port whatever applies, such as a new feature in the README.
+`MirrorsEdgeMapManager.slnx` and `.github/workflows/` are marked the same way, so if upstream adds its own versions, the merge
+keeps the fork's and the script lists upstream's to compare.
 
 ### When the merged build fails
 

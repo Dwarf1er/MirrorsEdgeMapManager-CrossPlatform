@@ -4,5 +4,10 @@ README.md                                                   merge=ours
 .vscode/launch.json                                         merge=ours
 .vscode/tasks.json                                          merge=ours
 
+# Fork: files that upstream does not have yet, so if it adds its own, the merge keeps the fork's version instead of stopping.
+# The fork's solution adds the test project to upstream's, and its workflows build all three systems.
+MirrorsEdgeMapManager.slnx                                  merge=ours
+.github/workflows/*.yml                                     merge=ours
+
 # Fork: line lists that both sides add to, so an upstream merge keeps every line.
 .gitignore                                                  merge=union
