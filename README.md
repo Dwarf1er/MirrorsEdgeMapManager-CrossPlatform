@@ -1,14 +1,20 @@
-<p align="center">
-  <img src=".github/assets/social-preview.jpg" alt="Mirror's Edge Map Manager (MEMM) for Windows, Linux and macOS" width="820">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?include_prereleases&display_name=tag&color=cd2129"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-green"></a>
-</p>
+# Mirror's Edge Map Manager
+##### Custom maps for Mirror's Edge, on Linux, Steam Deck and macOS too
 
-# Mirror's Edge Map Manager, cross-platform
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
+  <img alt="Mirror's Edge Map Manager logo" height="140" src=".github/assets/logo-light.png" />
+</picture>
+
+![License](https://img.shields.io/github/license/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?style=for-the-badge)
+![Issues](https://img.shields.io/github/issues/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?style=for-the-badge)
+![PRs](https://img.shields.io/github/issues-pr/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?style=for-the-badge)
+![Stars](https://img.shields.io/github/stars/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?style=for-the-badge)
+![Release](https://img.shields.io/github/v/release/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?include_prereleases&style=for-the-badge)
+
+</div>
 
 [Mirror's Edge Map Manager](https://github.com/softsoundd/MirrorsEdgeMapManager) by softsoundd is a tool for downloading, installing and managing custom maps for Mirror's Edge.
 This build brings it to **Linux**, including the **Steam Deck**, and **macOS**, with the same features. It works with the game where it actually runs on those systems:
@@ -18,6 +24,24 @@ in Steam's Proton, or another Wine prefix.
 > This is an unofficial build. Upstream is a Windows app, and this build only replaces its interface so it runs on other systems too.
 > Each version is named after the upstream release it is based on, such as `2.1.0-avalonia.1`.
 > It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeMapManager/releases) gets new releases first.
+
+## Table of Contents
+
+<!-- mtoc-start -->
+
+* [Download](#download)
+* [Features](#features)
+* [Setup](#setup)
+  * [Linux](#linux)
+  * [macOS](#macos)
+  * [Windows](#windows)
+* [On Linux and macOS](#on-linux-and-macos)
+* [Reporting problems](#reporting-problems)
+* [Development](#development)
+* [Acknowledgements](#acknowledgements)
+* [License](#license)
+
+<!-- mtoc-end -->
 
 ## Download
 
@@ -155,25 +179,28 @@ The setting is used instead of the prefix Map Manager would find on its own.
 - **Something that only happens on Linux or macOS, or only in this build:** open an issue [here](../../issues).
 - **Something that happens on Windows in the official app too, or a problem with a map:** report it [upstream](https://github.com/softsoundd/MirrorsEdgeMapManager/issues).
 
-## Credits
+## Development
+
+* [CONTRIBUTING](CONTRIBUTING.md): building, testing and releasing this build.
+* [FORK.md](FORK.md): how this build follows upstream.
+
+## Acknowledgements
 
 Mirror's Edge Map Manager is made by **softsoundd**. If it improves your game, consider supporting their work on Ko-fi:
 
 [![Ko-fi](https://img.shields.io/badge/support_softsoundd_on_ko--fi-F16061?style=for-the-badge&logo=kofi&logoColor=f5f5f5)](https://ko-fi.com/softsoundd)
 
-**Acknowledgments**
-
-- EA DICE for Mirror's Edge
-- Keku for the Custom Map Menu mod
-- Custom map speedrun leaderboard moderators
-- The Mirror's Edge custom map creators and community
-
-**Third-party libraries**
-
-- **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** by the .NET Foundation - MVVM framework
-- **[Avalonia](https://github.com/AvaloniaUI/Avalonia)** by AvaloniaUI - Cross-platform UI framework
-- **[Material.Avalonia](https://github.com/AvaloniaCommunity/Material.Avalonia)** by the Avalonia Community - Material Design theme and controls
-- **[Material.Icons.Avalonia](https://github.com/AvaloniaUtils/Material.Icons.Avalonia)** by SKProCH - Material Design icons
-- **[DialogHost.Avalonia](https://github.com/AvaloniaUtils/DialogHost.Avalonia)** by AvaloniaUtils - In-window dialogs
+* EA DICE for Mirror's Edge.
+* Keku for the Custom Map Menu mod.
+* The custom map speedrun leaderboard moderators.
+* The Mirror's Edge custom map creators and community.
+* [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) for the MVVM framework.
+* [Avalonia](https://github.com/AvaloniaUI/Avalonia), [Material.Avalonia](https://github.com/AvaloniaCommunity/Material.Avalonia),
+  [Material.Icons.Avalonia](https://github.com/AvaloniaUtils/Material.Icons.Avalonia) and
+  [DialogHost.Avalonia](https://github.com/AvaloniaUtils/DialogHost.Avalonia) for the cross-platform interface.
 
 Licensing details for each component are in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
+
+## License
+
+This software is licensed under the [MIT license](LICENSE).
