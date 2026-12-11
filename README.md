@@ -1,18 +1,38 @@
-# Mirror's Edge Map Manager (MEMM)
+<p align="center">
+  <img src=".github/assets/social-preview.jpg" alt="Mirror's Edge Map Manager (MEMM) for Windows, Linux and macOS" width="820">
+</p>
 
-A tool for downloading, installing, and managing custom maps for Mirror's Edge.
+<p align="center">
+  <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform?include_prereleases&display_name=tag&color=cd2129"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)
-![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg)
-![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)
+# Mirror's Edge Map Manager, cross-platform
 
-<img width="960" height="540" alt="MEMM" src="https://github.com/user-attachments/assets/7ad3ba2b-b248-420c-9c57-cd92c164bbe2" />
+[Mirror's Edge Map Manager](https://github.com/softsoundd/MirrorsEdgeMapManager) by softsoundd is a tool for downloading, installing and managing custom maps for Mirror's Edge.
+This build brings it to **Linux**, including the **Steam Deck**, and **macOS**, with the same features. It works with the game where it actually runs on those systems:
+in Steam's Proton, or another Wine prefix.
 
-&nbsp;
+> [!NOTE]
+> This is an unofficial build. Upstream is a Windows app, and this build only replaces its interface so it runs on other systems too.
+> Each version is named after the upstream release it is based on, such as `2.1.0-avalonia.1`.
+> It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeMapManager/releases) gets new releases first.
 
-[![Ko-fi](https://img.shields.io/badge/support_me_on_ko--fi-F16061?style=for-the-badge&logo=kofi&logoColor=f5f5f5)](https://ko-fi.com/softsoundd)
+## Download
 
-If you like what I do and would like to support my work, please consider visiting my Ko-fi page.
+Get the latest build from the [Releases](../../releases/latest) page.
+
+| System | Download | Notes |
+| --- | --- | --- |
+| Linux, Steam Deck | `MirrorsEdgeMapManager-x86_64.AppImage` | Or use the [install script](#linux). `MirrorsEdgeMapManager-linux-x64.tar.gz` is a plain executable. |
+| macOS, Apple Silicon | `MirrorsEdgeMapManager-osx-arm64.zip` | macOS 14 or later. |
+| macOS, Intel | `MirrorsEdgeMapManager-osx-x64.zip` | macOS 14 or later. |
+| Windows | `MirrorsEdgeMapManager-win-x64.zip` | Windows 10 or later, with the [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
+
+The Linux and macOS builds include .NET, so they need nothing else.
+Mirror's Edge versions 1.0.0.0 to 1.0.1.0 are supported, from Steam, GOG, the EA app, Xbox Game Pass for PC and retail discs.
+The 1.1.0.0 DLC version is not, because Map Manager recreates the DLC's features on the earlier versions.
 
 ## Features
 
@@ -21,63 +41,123 @@ If you like what I do and would like to support my work, please consider visitin
   - Custom Time Trials (Pure Time Trial DLC maps included)
   - Story Experiences
 - One-click map download and installation
-- Utilises Keku's Custom Map Menu mod for easy in-game launching of maps (located in the Extras main menu panel)
-- Speedrun.com API integration — see at a glance the top runs for a map!
+- Uses Keku's Custom Map Menu mod to launch maps from the game's menus (in the Extras main menu panel)
+- Speedrun.com integration: see the top runs for a map at a glance
 
-## Requirements
+## Setup
 
-- **OS**: Windows 10 or later
-- **.NET Runtime**: .NET 8.0 or later
-- **Game**: Mirror's Edge (Steam, GOG, EA App/Xbox Game Pass for PC, Retail platforms). Versions 1.0.0.0 - 1.0.1.0 supported.
-> [!NOTE]
-> Version 1.1.0.0 DLC is not currently supported due to the way MEMM replicates DLC functionality on lower versions.
+### Linux
 
-## Installation
-
-1. Download the latest release from the [Releases](../../releases) page
-2. Extract the zip contents to a location of your choice
-3. Run `Mirror's Edge Map Manager.exe`
-4. On first launch:
-   - Click **Select Game Directory** and choose your Mirror's Edge install folder. Typical install locations:
-     - Steam: `C:\Program Files (x86)\Steam\steamapps\common\mirrors edge`
-     - GOG: `C:\Program Files (x86)\GOG Galaxy\Games\Mirror's Edge`
-     - EA: `C:\Program Files\EA Games\Mirrors Edge`
-   - Apply the config patch
-   - Install required dependencies
-
-## Building from Source
-
-### Prerequisites
-
-- Visual Studio 2022 or later, or .NET SDK
-- .NET SDK 8.0 or later
-- Windows 10/11
-
-### Build Steps
+Run the game once first, so Proton creates its prefix and config files. Then install Map Manager with the install script.
+It downloads the latest AppImage to `~/Applications` and adds Mirror's Edge Map Manager to your application menu:
 
 ```bash
-# Clone the repository
-git clone https://github.com/<your-account>/MirrorsEdgeMapManager.git
-cd MirrorsEdgeMapManager
-
-# Restore NuGet packages
-dotnet restore MirrorsEdgeMapManager/MirrorsEdgeMapManager.sln
-
-# Build the solution
-dotnet build MirrorsEdgeMapManager/MirrorsEdgeMapManager.sln
+curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform/main/packaging/linux/install.sh | bash
 ```
 
-## Contributing
+Run the same command again to update. On a Steam Deck, run it and Map Manager from Desktop Mode.
 
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
+A Steam copy of the game is found on the first launch. Otherwise, click **Select Game Directory** and choose your Mirror's Edge folder:
+for Steam it is `steamapps/common/mirrors edge` inside your Steam library, such as `~/.local/share/Steam/steamapps/common/mirrors edge`.
+Then apply the config patch by clicking **Unlocked Configs**, and install the required dependencies from **Dependencies**.
 
-## Acknowledgments
+<details>
+<summary>Install script options, and installing by hand</summary>
+
+To read the script before running it, download [`install.sh`](packaging/linux/install.sh) and run `bash install.sh`, which also takes:
+
+- `--from FILE` to install an AppImage you already downloaded
+- `--dir DIR` to keep the AppImage somewhere other than `~/Applications`
+- `--uninstall` to remove the AppImage, menu entry and icon (your settings are kept)
+
+To set it up by hand instead, download `MirrorsEdgeMapManager-x86_64.AppImage`, then make it executable and run it:
+
+```bash
+chmod +x MirrorsEdgeMapManager-x86_64.AppImage
+./MirrorsEdgeMapManager-x86_64.AppImage
+```
+
+The AppImage saves its settings in `memm.ini` next to the `.AppImage` file, and the plain executable next to itself, so keep it in a folder you can write to.
+
+</details>
+
+### macOS
+
+1. Download the zip for your Mac, unzip it and move `Mirror's Edge Map Manager.app` to Applications.
+2. The app is not notarised, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run
+   `xattr -dr com.apple.quarantine "/Applications/Mirror's Edge Map Manager.app"`.
+3. Select the game folder inside your CrossOver or Whisky bottle's `drive_c`.
+
+The app saves its settings in `~/Library/Application Support/MirrorsEdgeMapManager`.
+
+### Windows
+
+1. Download `MirrorsEdgeMapManager-win-x64.zip`, extract it, and run `Mirror's Edge Map Manager.exe`.
+2. Click **Select Game Directory** and choose your Mirror's Edge folder, such as:
+   - Steam: `C:\Program Files (x86)\Steam\steamapps\common\mirrors edge`
+   - GOG: `C:\Program Files (x86)\GOG Galaxy\Games\Mirror's Edge`
+   - EA: `C:\Program Files\EA Games\Mirrors Edge`
+3. Apply the config patch, and install the required dependencies.
+
+## On Linux and macOS
+
+Mirror's Edge has no native Linux or macOS version, so it runs in a Wine prefix, usually through Steam's Proton.
+Map Manager works with the game's files in that prefix: it installs maps there, and the game finds them as it does on Windows.
+
+<details>
+<summary>What Map Manager finds on its own</summary>
+
+- **The game folder (Steam):** on the first launch, Map Manager looks for Mirror's Edge in every Steam library, including Flatpak and Snap installs of Steam and libraries on other drives or SD cards.
+- **Steam (Proton):** the game's Documents folder, where its configs, saves and the maps go, in the prefix at
+  `steamapps/compatdata/17410/pfx/drive_c/users/steamuser/Documents/EA Games/Mirror's Edge`.
+- **Lutris, Heroic, Bottles, plain Wine, CrossOver and Whisky:** when the game is installed inside the prefix's `drive_c`, Map Manager finds the prefix and its Documents folder from the game folder.
+
+If **Documents Configs** shows **Not Found**, start the game once so it creates its config files, then select the game folder again.
+
+</details>
+
+<details>
+<summary>Launching the game</summary>
+
+- **Steam:** **Launch Mirror's Edge** asks Steam to start the game, so your Proton version and launch options apply. It needs the `steam` command, from a native or Flatpak install of Steam.
+- **A game in the default `~/.wine` prefix:** Map Manager starts it with your system Wine.
+- **CrossOver and Whisky:** Map Manager starts it with that app's Wine.
+- **Lutris, Heroic and Bottles:** start the game from that program. Map Manager does not start their prefixes itself, because running a prefix with a different Wine version makes Wine update the prefix, which can undo files those programs install, such as DXVK.
+
+</details>
+
+<details>
+<summary>Good to know</summary>
+
+- The storage line under the game folder names the drive as `/`, and shows the free space of the system drive, even when the maps are on another drive, such as a Steam Deck's SD card.
+- The game folder has to be inside a Wine prefix, or in a Steam library with a Proton prefix, for Map Manager to find the game's Documents folder.
+
+</details>
+
+## Reporting problems
+
+- **Something that only happens on Linux or macOS, or only in this build:** open an issue [here](../../issues).
+- **Something that happens on Windows in the official app too, or a problem with a map:** report it [upstream](https://github.com/softsoundd/MirrorsEdgeMapManager/issues).
+
+## Credits
+
+Mirror's Edge Map Manager is made by **softsoundd**. If it improves your game, consider supporting their work on Ko-fi:
+
+[![Ko-fi](https://img.shields.io/badge/support_softsoundd_on_ko--fi-F16061?style=for-the-badge&logo=kofi&logoColor=f5f5f5)](https://ko-fi.com/softsoundd)
+
+**Acknowledgments**
 
 - EA DICE for Mirror's Edge
 - Keku for the Custom Map Menu mod
 - Custom map speedrun leaderboard moderators
 - The Mirror's Edge custom map creators and community
 
-## Changelog
+**Third-party libraries**
 
-Refer to the [CHANGELOG](CHANGELOG.md) file for changes.
+- **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** by the .NET Foundation - MVVM framework
+- **[Avalonia](https://github.com/AvaloniaUI/Avalonia)** by AvaloniaUI - Cross-platform UI framework
+- **[Material.Avalonia](https://github.com/AvaloniaCommunity/Material.Avalonia)** by the Avalonia Community - Material Design theme and controls
+- **[Material.Icons.Avalonia](https://github.com/AvaloniaUtils/Material.Icons.Avalonia)** by SKProCH - Material Design icons
+- **[DialogHost.Avalonia](https://github.com/AvaloniaUtils/DialogHost.Avalonia)** by AvaloniaUtils - In-window dialogs
+
+Licensing details for each component are in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
