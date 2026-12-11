@@ -1,0 +1,55 @@
+<Project>
+  <!--
+    Fork: the Avalonia side of MirrorsEdgeMapManager.csproj, which stays as upstream wrote it.
+    Upstream's WPF files stay in the tree so its changes to them merge cleanly, but they are not compiled.
+    Each one has an Avalonia counterpart, listed in FORK.md, where those changes are ported by hand.
+  -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="MaterialDesignThemes" />
+    <!-- .NET 10 includes these, so restore warns that the references upstream needs on .NET 8 are redundant. -->
+    <PackageReference Remove="System.Text.Encoding.CodePages" />
+    <PackageReference Remove="System.Text.Json" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="DialogHost.Avalonia" Version="0.12.4" />
+    <PackageReference Include="Material.Avalonia" Version="3.22.1" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Remove="Icon.ico" />
+    <AvaloniaResource Include="Icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MirrorsEdgeMapManager.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Label="Upstream WPF files">
+    <Compile Remove="App.xaml.cs" />
+    <Compile Remove="MainWindow.xaml.cs" />
+    <Compile Remove="Converters\BoolToCollapsedHeightConverter.cs" />
+    <Compile Remove="Converters\InverseBoolConverter.cs" />
+    <Compile Remove="Converters\NullToVisibilityConverter.cs" />
+    <Compile Remove="Helpers\DependenciesDialogContent.cs" />
+    <Compile Remove="Helpers\DialogHelper.cs" />
+  </ItemGroup>
+
+  <!-- Upstream's release names the executable after the app, so the published one is renamed to match on every platform. -->
+  <Target Name="RenamePublishedExecutable" AfterTargets="Publish">
+    <PropertyGroup>
+      <_PublishedExe>$(PublishDir)$(AssemblyName)$(_NativeExecutableExtension)</_PublishedExe>
+      <_PublishedPdb>$(PublishDir)$(AssemblyName).pdb</_PublishedPdb>
+      <_ReleaseExe>$(PublishDir)Mirror's Edge Map Manager$(_NativeExecutableExtension)</_ReleaseExe>
+      <_ReleasePdb>$(PublishDir)Mirror's Edge Map Manager.pdb</_ReleasePdb>
+    </PropertyGroup>
+    <Delete Files="$(_ReleaseExe)" />
+    <Delete Files="$(_ReleasePdb)" />
+    <Move SourceFiles="$(_PublishedExe)" DestinationFiles="$(_ReleaseExe)" Condition="Exists('$(_PublishedExe)')" />
+    <Move SourceFiles="$(_PublishedPdb)" DestinationFiles="$(_ReleasePdb)" Condition="Exists('$(_PublishedPdb)')" />
+  </Target>
+</Project>

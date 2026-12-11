@@ -392,6 +392,10 @@ public class GameService
             if (!File.Exists(executablePath))
                 return (false, "Game executable not found");
 
+            // Fork: outside Windows, the game starts through Steam or the Wine that owns its prefix (see FORK.md).
+            if (!OperatingSystem.IsWindows())
+                return WineGameLauncher.Launch(executablePath, IsSteamVersion(gameInstallPath));
+
             var startInfo = new ProcessStartInfo
             {
                 FileName = executablePath,

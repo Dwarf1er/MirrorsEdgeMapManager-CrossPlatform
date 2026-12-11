@@ -14,6 +14,10 @@ public class PathService
 
     public string GetDocumentsPath()
     {
+        // Fork: outside Windows, the game runs in a Wine prefix, which has its own Documents folder (see FORK.md).
+        if (!OperatingSystem.IsWindows())
+            return Helpers.GameDocuments.GetWineDocumentsPath();
+
         var path = new StringBuilder(260);
         SHGetFolderPath(IntPtr.Zero, CSIDL_PERSONAL, IntPtr.Zero, SHGFP_TYPE_CURRENT, path);
         return path.ToString();

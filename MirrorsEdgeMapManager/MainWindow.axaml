@@ -1,0 +1,616 @@
+<Window x:Class="MirrorsEdgeMapManager.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:MirrorsEdgeMapManager.ViewModels"
+        xmlns:models="using:MirrorsEdgeMapManager.Models"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:dialogHost="using:DialogHostAvalonia"
+        mc:Ignorable="d"
+        x:DataType="vm:MainViewModel"
+        Background="{DynamicResource MaterialPaperBrush}"
+        Foreground="{DynamicResource MaterialBodyBrush}"
+        Title="Mirror's Edge Map Manager"
+        Height="800" Width="1250"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        Icon="/Icon.ico">
+
+    <!-- Fork: the Avalonia counterpart of upstream's MainWindow.xaml, laid out the same way. -->
+    <Window.Resources>
+        <DataTemplate x:Key="MapItemTemplate" x:DataType="models:MapViewModel">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <CheckBox Grid.Column="0"
+                          IsChecked="{Binding IsSelected}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+                <mi:MaterialIcon Grid.Column="2"
+                                 Kind="CheckCircle"
+                                 Foreground="#4CAF50"
+                                 Width="16"
+                                 Height="16"
+                                 VerticalAlignment="Center"
+                                 Margin="5,0,0,0"
+                                 IsVisible="{Binding IsInstalled}"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <dialogHost:DialogHost Identifier="RootDialog">
+        <Grid>
+            <!-- Loading Overlay -->
+            <Grid ZIndex="100" IsVisible="{Binding IsLoading}">
+                <Border Background="#80000000">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <ProgressBar Theme="{StaticResource MaterialCircularProgressBar}"
+                                     IsIndeterminate="True"
+                                     Width="60" Height="60"/>
+                        <TextBlock Text="{Binding LoadingStatus}"
+                                   Foreground="White"
+                                   FontSize="14"
+                                   Margin="0,15,0,0"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Margin="15" RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,*,*,320">
+
+                <!-- Game Path Field (spans columns 0-2) -->
+                <Border Grid.Row="0"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="3"
+                        BorderBrush="{DynamicResource MaterialDividerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Height="36"
+                        Margin="0,0,10,10">
+                    <TextBlock Text="{Binding GameInstallPath, TargetNullValue='No directory selected.'}"
+                               VerticalAlignment="Center"
+                               Padding="10,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </Border>
+
+                <!-- Game Path Buttons (aligned with column 3) -->
+                <Grid Grid.Row="0"
+                      Grid.Column="3"
+                      Margin="0,0,0,10"
+                      ColumnDefinitions="Auto,*,Auto">
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Button Command="{Binding BrowseGameFolderCommand}"
+                                Theme="{StaticResource MaterialOutlineButton}"
+                                Height="36"
+                                Padding="10,5">
+                            <StackPanel Orientation="Horizontal">
+                                <mi:MaterialIcon Kind="FolderSearchOutline"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,8,0"/>
+                                <TextBlock Text="Select Game Directory" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource MaterialIconButton}"
+                                ToolTip.Tip="Move map install location"
+                                Command="{Binding MoveMapLocationCommand}"
+                                IsEnabled="{Binding IsMemmInteractionEnabled}"
+                                Margin="5,0,0,0">
+                            <mi:MaterialIcon Kind="FolderMove" Width="20" Height="20"/>
+                        </Button>
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Theme="{StaticResource MaterialIconButton}"
+                            ToolTip.Tip="About MEMM"
+                            Command="{Binding ShowAboutCommand}"
+                            HorizontalAlignment="Right">
+                        <mi:MaterialIcon Kind="Information" Width="24" Height="24"/>
+                    </Button>
+                </Grid>
+
+                <!-- Status Row -->
+                <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,10,15" ColumnDefinitions="*,Auto">
+
+                    <WrapPanel Grid.Column="0">
+                        <!-- Documents Status -->
+                        <Border Classes="chip"
+                                Background="{Binding DocumentsStatusBackground}"
+                                BorderBrush="{Binding DocumentsStatusColor}">
+                            <StackPanel Orientation="Horizontal">
+                                <mi:MaterialIcon Kind="FileDocument"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,8,0"
+                                                 Width="16" Height="16"
+                                                 Foreground="{Binding DocumentsStatusColor}"/>
+                                <TextBlock VerticalAlignment="Center">
+                                    <Run Text="Documents Configs:" FontWeight="Medium" Foreground="#424242"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding DocumentsStatusValue}" FontWeight="Bold" Foreground="{Binding DocumentsStatusColor}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Unlocked Configs Status -->
+                        <Border x:Name="UnlockedConfigsChip"
+                                Classes="chip clickable"
+                                Background="{Binding PatchStatusBackground}"
+                                BorderBrush="{Binding PatchStatusColor}"
+                                ToolTip.Tip="Click to toggle config lock">
+                            <StackPanel Orientation="Horizontal">
+                                <mi:MaterialIcon Kind="FileCog"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,8,0"
+                                                 Width="16" Height="16"
+                                                 Foreground="{Binding PatchStatusColor}"/>
+                                <TextBlock VerticalAlignment="Center">
+                                    <Run Text="Unlocked Configs:" FontWeight="Medium" Foreground="#424242"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding PatchStatusValue}" FontWeight="Bold" Foreground="{Binding PatchStatusColor}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Dependencies Management -->
+                        <Border x:Name="DependenciesChip"
+                                Classes="chip clickable"
+                                Background="{Binding DependenciesChipBackground}"
+                                BorderBrush="{Binding DependenciesChipBorder}"
+                                IsEnabled="{Binding IsMemmInteractionEnabled}"
+                                ToolTip.Tip="Manage dependencies">
+                            <StackPanel Orientation="Horizontal">
+                                <mi:MaterialIcon Kind="Package"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,8,0"
+                                                 Width="16" Height="16"
+                                                 Foreground="{Binding DependenciesChipForeground}"/>
+                                <TextBlock Text="Dependencies"
+                                           FontWeight="Medium"
+                                           Foreground="{Binding DependenciesChipForeground}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top">
+                        <CheckBox IsChecked="{Binding IsMemmDisabled}"
+                                  Content="Disable MEMM"
+                                  Command="{Binding ToggleMemmCommand}"
+                                  CommandParameter="{Binding $self.IsChecked}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,10,5"/>
+                        <Button Content="Uninstall MEMM"
+                                Command="{Binding UninstallMemmCommand}"
+                                Theme="{StaticResource MaterialOutlineButton}"
+                                VerticalAlignment="Center"
+                                Margin="0,0,0,5"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Storage Info (aligned with map details column) -->
+                <Border Grid.Row="1"
+                        Grid.Column="3"
+                        Background="White"
+                        BorderBrush="#BDBDBD"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="10,6"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,0,15">
+                    <StackPanel Orientation="Horizontal">
+                        <mi:MaterialIcon Kind="Harddisk"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,8,0"
+                                         Width="16" Height="16"
+                                         Foreground="#757575"/>
+                        <TextBlock Text="{Binding MapsStorageInfo}"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   Foreground="#757575"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Main Content Area -->
+                <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" ColumnDefinitions="*,*,*,320">
+
+                    <!-- Custom Maps Column -->
+                    <Border Grid.Column="0" Margin="0,0,5,0" IsEnabled="{Binding IsMemmInteractionEnabled}">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Border Grid.Row="0" Classes="categoryHeader">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right"
+                                            Classes="selectAll"
+                                            Content="Select All"
+                                            Command="{Binding SelectAllMapsCommand}"
+                                            CommandParameter="Custom Maps"/>
+                                    <TextBlock Text="Custom Maps"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Sorting Buttons -->
+                            <Border Grid.Row="1" Background="#F5F5F5" Padding="8,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Sort:"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Opacity="0.7"
+                                               Margin="0,0,8,0"/>
+                                    <Button Classes="sort" Content="Date" Margin="0,0,5,0" Click="SortCustomMapsDate_Click"/>
+                                    <Button Classes="sort" Content="A-Z" Click="SortCustomMapsAlpha_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <ListBox Grid.Row="2"
+                                     x:Name="CustomMapsListView"
+                                     Classes="mapList"
+                                     ItemsSource="{Binding CustomMaps}"
+                                     ItemTemplate="{StaticResource MapItemTemplate}"
+                                     SelectionChanged="MapListView_SelectionChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Custom Time Trials Column -->
+                    <Border Grid.Column="1" Margin="5,0,5,0" IsEnabled="{Binding IsMemmInteractionEnabled}">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Border Grid.Row="0" Classes="categoryHeader">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right"
+                                            Classes="selectAll"
+                                            Content="Select All"
+                                            Command="{Binding SelectAllMapsCommand}"
+                                            CommandParameter="Custom Time Trials"/>
+                                    <TextBlock Text="Custom Time Trials"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Sorting Buttons -->
+                            <Border Grid.Row="1" Background="#F5F5F5" Padding="8,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Sort:"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Opacity="0.7"
+                                               Margin="0,0,8,0"/>
+                                    <Button Classes="sort" Content="Date" Margin="0,0,5,0" Click="SortTimeTrialsDate_Click"/>
+                                    <Button Classes="sort" Content="A-Z" Click="SortTimeTrialsAlpha_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <ListBox Grid.Row="2"
+                                     x:Name="TimeTrialsListView"
+                                     Classes="mapList"
+                                     ItemsSource="{Binding CustomTimeTrials}"
+                                     ItemTemplate="{StaticResource MapItemTemplate}"
+                                     SelectionChanged="MapListView_SelectionChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Story Experiences Column -->
+                    <Border Grid.Column="2" Margin="5,0,10,0" IsEnabled="{Binding IsMemmInteractionEnabled}">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Border Grid.Row="0" Classes="categoryHeader">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right"
+                                            Classes="selectAll"
+                                            Content="Select All"
+                                            Command="{Binding SelectAllMapsCommand}"
+                                            CommandParameter="Story Experiences"/>
+                                    <TextBlock Text="Story Experiences"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Sorting Buttons -->
+                            <Border Grid.Row="1" Background="#F5F5F5" Padding="8,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Sort:"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Opacity="0.7"
+                                               Margin="0,0,8,0"/>
+                                    <Button Classes="sort" Content="Date" Margin="0,0,5,0" Click="SortStoryDate_Click"/>
+                                    <Button Classes="sort" Content="A-Z" Click="SortStoryAlpha_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <ListBox Grid.Row="2"
+                                     x:Name="StoryListView"
+                                     Classes="mapList"
+                                     ItemsSource="{Binding StoryExperiences}"
+                                     ItemTemplate="{StaticResource MapItemTemplate}"
+                                     SelectionChanged="MapListView_SelectionChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Details Panel -->
+                    <Border Grid.Column="3"
+                            BorderBrush="{DynamicResource MaterialDividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Background="White">
+                        <Grid RowDefinitions="*,Auto">
+
+                            <!-- Loading Indicator -->
+                            <Grid Grid.Row="0"
+                                  IsVisible="{Binding IsMapDetailsLoading}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Center">
+                                <StackPanel>
+                                    <ProgressBar Theme="{StaticResource MaterialCircularProgressBar}"
+                                                 IsIndeterminate="True"
+                                                 Width="50"
+                                                 Height="50"
+                                                 HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Loading map details..."
+                                               FontSize="13"
+                                               Opacity="0.7"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,15,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Placeholder Text (when no map selected) -->
+                            <TextBlock Grid.Row="0"
+                                       Text="Click on a map for details"
+                                       FontSize="14"
+                                       Opacity="0.5"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center">
+                                <TextBlock.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="!IsMapDetailsLoading"/>
+                                        <Binding Path="!ShowMapDetails"/>
+                                    </MultiBinding>
+                                </TextBlock.IsVisible>
+                            </TextBlock>
+
+                            <!-- Map Details -->
+                            <ScrollViewer Grid.Row="0"
+                                          VerticalScrollBarVisibility="Auto"
+                                          IsVisible="{Binding ShowMapDetails}">
+                                <StackPanel Margin="15">
+                                    <TextBlock Text="{Binding SelectedMapName}"
+                                               FontWeight="Bold"
+                                               FontSize="16"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,10"/>
+
+                                    <Image Source="{Binding SelectedMapImage}"
+                                           Stretch="Uniform"
+                                           MaxHeight="200"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality"
+                                           Margin="0,0,0,10"
+                                           IsVisible="{Binding SelectedMapImage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+                                    <TextBlock Text="{Binding SelectedMapAuthor}"
+                                               TextWrapping="Wrap"
+                                               Opacity="0.8"
+                                               Margin="0,0,0,3"/>
+                                    <TextBlock Text="{Binding SelectedMapDate}"
+                                               Opacity="0.8"
+                                               Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding SelectedMapDescription}"
+                                               TextWrapping="Wrap"
+                                               Opacity="0.9"
+                                               Margin="0,0,0,10"/>
+
+                                    <!-- Speedrun Loading Indicator -->
+                                    <StackPanel Orientation="Horizontal"
+                                                IsVisible="{Binding IsSpeedrunLoading}"
+                                                Margin="0,5,0,0">
+                                        <ProgressBar Theme="{StaticResource MaterialCircularProgressBar}"
+                                                     IsIndeterminate="True"
+                                                     Width="20"
+                                                     Height="20"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,8,0"/>
+                                        <TextBlock Text="Loading speedrun stats..."
+                                                   FontSize="12"
+                                                   Opacity="0.6"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <!-- No Speedruns Found Message -->
+                                    <TextBlock IsVisible="{Binding NoSpeedrunsFound}"
+                                               Text="No speedruns found for this map"
+                                               FontSize="12"
+                                               Opacity="0.5"
+                                               FontStyle="Italic"
+                                               Margin="0,5,0,0"/>
+
+                                    <!-- Speedrun Stats Toggle Button -->
+                                    <Button IsVisible="{Binding HasSpeedrunStats}"
+                                            Theme="{StaticResource MaterialOutlineButton}"
+                                            FontSize="12"
+                                            Padding="12,6"
+                                            HorizontalAlignment="Left"
+                                            Command="{Binding ToggleSpeedrunStatsCommand}"
+                                            Margin="0,5,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <mi:MaterialIcon Kind="ChevronDown"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,8,0"
+                                                             Width="16" Height="16"
+                                                             IsVisible="{Binding !IsSpeedrunExpanded}"/>
+                                            <mi:MaterialIcon Kind="ChevronUp"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,8,0"
+                                                             Width="16" Height="16"
+                                                             IsVisible="{Binding IsSpeedrunExpanded}"/>
+                                            <TextBlock Text="View Speedrun Leaderboard" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Speedrun Stats Overlay -->
+                            <Grid Grid.Row="0"
+                                  ZIndex="10"
+                                  x:Name="SpeedrunOverlay"
+                                  Classes.open="{Binding IsSpeedrunExpanded}">
+                                <Border Background="White"
+                                        BorderBrush="{StaticResource PrimaryHueMidBrush}"
+                                        BorderThickness="2"
+                                        CornerRadius="4"
+                                        Margin="5"
+                                        BoxShadow="0 3 15 0 #4D000000"
+                                        ClipToBounds="True">
+                                    <Grid RowDefinitions="Auto,*">
+
+                                        <!-- Header -->
+                                        <Border Grid.Row="0"
+                                                Background="{StaticResource PrimaryHueMidBrush}"
+                                                Padding="15,10">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right"
+                                                        Theme="{StaticResource MaterialIconButton}"
+                                                        Command="{Binding ToggleSpeedrunStatsCommand}"
+                                                        Foreground="White"
+                                                        Width="28" Height="28">
+                                                    <mi:MaterialIcon Kind="Close" Width="20" Height="20"/>
+                                                </Button>
+                                                <TextBlock Text="Speedrun.com Leaderboard"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="14"
+                                                           Foreground="White"
+                                                           VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <!-- Content -->
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel Margin="15">
+                                                <Button Theme="{StaticResource MaterialOutlineButton}"
+                                                        FontSize="12"
+                                                        Padding="10,6"
+                                                        HorizontalAlignment="Left"
+                                                        Command="{Binding OpenSpeedrunLeaderboardCommand}"
+                                                        Margin="0,0,0,15">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <mi:MaterialIcon Kind="OpenInNew"
+                                                                         VerticalAlignment="Center"
+                                                                         Margin="0,0,8,0"
+                                                                         Width="16" Height="16"/>
+                                                        <TextBlock Text="View Full Leaderboard" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <ItemsControl ItemsSource="{Binding SpeedrunTopRuns}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="x:String">
+                                                            <TextBlock Text="{Binding}"
+                                                                       FontSize="12"
+                                                                       TextWrapping="Wrap"
+                                                                       Margin="0,2"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Action Buttons -->
+                            <StackPanel Grid.Row="1" Margin="15,10,15,15">
+                                <!-- Selected Maps Summary -->
+                                <Border BorderBrush="{DynamicResource MaterialDividerBrush}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="0,10,0,10"
+                                        Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SelectedMapsCount}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"/>
+                                        <TextBlock Text="{Binding SelectedMapsSize}"
+                                                   FontSize="12"
+                                                   Opacity="0.7"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Download Progress -->
+                                <StackPanel IsVisible="{Binding IsDownloading}" Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding DownloadStatus}"
+                                               FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,0,5"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <ProgressBar Grid.Column="0"
+                                                     Value="{Binding DownloadProgress}"
+                                                     Maximum="100"
+                                                     Height="8"
+                                                     MinHeight="8"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1"
+                                                Theme="{StaticResource MaterialFlatButton}"
+                                                Content="Cancel"
+                                                FontSize="10"
+                                                Padding="8,0"
+                                                Height="20"
+                                                MinHeight="20"
+                                                VerticalAlignment="Center"
+                                                Command="{Binding CancelDownloadCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <Button Command="{Binding DownloadSelectedMapsCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Margin="0,0,0,8"
+                                        IsEnabled="{Binding CanDownloadMaps}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <mi:MaterialIcon Kind="Download" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Download Selected Maps" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Theme="{StaticResource MaterialOutlineButton}"
+                                        Command="{Binding UninstallSelectedMapsCommand}"
+                                        IsEnabled="{Binding IsMemmInteractionEnabled}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Margin="0,0,0,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <mi:MaterialIcon Kind="Delete" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Uninstall Selected Maps" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding LaunchGameCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#FFE0DD"
+                                        Foreground="Black"
+                                        BorderBrush="#FFCCC9">
+                                    <StackPanel Orientation="Horizontal">
+                                        <mi:MaterialIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Launch Mirror's Edge" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </dialogHost:DialogHost>
+</Window>

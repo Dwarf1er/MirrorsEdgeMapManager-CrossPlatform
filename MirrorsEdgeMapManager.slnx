@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MirrorsEdgeMapManager/MirrorsEdgeMapManager.csproj" />
+  <Project Path="MirrorsEdgeMapManager.Tests/MirrorsEdgeMapManager.Tests.csproj" />
+</Solution>

@@ -2146,7 +2146,8 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        var isSteam = _gameService.IsSteamVersion(GameInstallPath);
+        // Fork: outside Windows, a Steam copy always starts through Steam, so the warning about starting it outside Steam does not apply.
+        var isSteam = OperatingSystem.IsWindows() && _gameService.IsSteamVersion(GameInstallPath);
 
         if (isSteam)
         {

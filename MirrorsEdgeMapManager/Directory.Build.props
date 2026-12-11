@@ -1,0 +1,6 @@
+<Project>
+  <!-- Fork: switches the project to Avalonia (see build/Avalonia.BeforeSdk.targets), while MirrorsEdgeMapManager.csproj stays as upstream wrote it. -->
+  <PropertyGroup>
+    <BeforeMicrosoftNETSdkTargets>$(MSBuildThisFileDirectory)..\build\Avalonia.BeforeSdk.targets</BeforeMicrosoftNETSdkTargets>
+  </PropertyGroup>
+</Project>

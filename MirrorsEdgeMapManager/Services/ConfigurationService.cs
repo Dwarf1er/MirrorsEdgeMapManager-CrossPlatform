@@ -11,7 +11,8 @@ public class ConfigurationService
     public ConfigurationService()
     {
         var appDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        _configPath = Path.Combine(appDirectory, ConfigFileName);
+        // Fork: an AppImage or a macOS app bundle cannot hold the file, so it is kept beside them instead (see FORK.md).
+        _configPath = Helpers.PlatformSettingsLocation.Resolve(appDirectory, ConfigFileName);
     }
 
     public AppConfiguration LoadConfiguration()

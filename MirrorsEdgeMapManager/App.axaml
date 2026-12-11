@@ -1,0 +1,96 @@
+<Application x:Class="MirrorsEdgeMapManager.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:dialogHost="using:DialogHostAvalonia"
+             RequestedThemeVariant="Light">
+
+    <!-- Fork: the Avalonia counterpart of upstream's App.xaml. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#cd2129" />
+            <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#b71c1c" />
+            <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#e57373" />
+            <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="#FFFFFF" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <themes:CustomMaterialTheme>
+            <themes:CustomMaterialTheme.Palettes>
+                <themes:CustomMaterialThemeResources x:Key="Light" PrimaryColor="#cd2129" SecondaryColor="Red" />
+            </themes:CustomMaterialTheme.Palettes>
+        </themes:CustomMaterialTheme>
+        <mi:MaterialIconStyles />
+        <dialogHost:DialogHostStyles />
+
+        <!-- The red header of each map list. -->
+        <Style Selector="Border.categoryHeader">
+            <Setter Property="Background" Value="{StaticResource PrimaryHueMidBrush}" />
+            <Setter Property="CornerRadius" Value="4,4,0,0" />
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+
+        <Style Selector="ListBox.mapList">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDividerBrush}" />
+        </Style>
+        <Style Selector="ListBox.mapList > ListBoxItem">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+
+        <!-- The status chips under the game folder, which dim while hovered. Clickable ones run a command. -->
+        <Style Selector="Border.chip">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,10,5" />
+        </Style>
+        <Style Selector="Border.chip.clickable">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.chip.clickable:pointerover">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+
+        <!-- The small sort buttons above each map list. -->
+        <Style Selector="Button.sort">
+            <Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+
+        <!-- The "Select All" button in each red list header. -->
+        <Style Selector="Button.selectAll">
+            <Setter Property="Theme" Value="{StaticResource MaterialOutlineButton}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="White" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
+        </Style>
+
+        <!-- The speedrun leaderboard fades in over the map details. -->
+        <Style Selector="Grid#SpeedrunOverlay">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Grid#SpeedrunOverlay.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+    </Application.Styles>
+</Application>
