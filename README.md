@@ -110,9 +110,26 @@ Map Manager works with the game's files in that prefix: it installs maps there, 
 - **The game folder (Steam):** on the first launch, Map Manager looks for Mirror's Edge in every Steam library, including Flatpak and Snap installs of Steam and libraries on other drives or SD cards.
 - **Steam (Proton):** the game's Documents folder, where its configs, saves and the maps go, in the prefix at
   `steamapps/compatdata/17410/pfx/drive_c/users/steamuser/Documents/EA Games/Mirror's Edge`.
-- **Lutris, Heroic, Bottles, plain Wine, CrossOver and Whisky:** when the game is installed inside the prefix's `drive_c`, Map Manager finds the prefix and its Documents folder from the game folder.
+- **Lutris, Bottles, plain Wine, CrossOver and Whisky:** when the game is installed inside the prefix's `drive_c`, Map Manager finds the prefix and its Documents folder from the game folder.
+- **Heroic:** Map Manager finds the prefix Heroic set up for the game, for GOG games and games added to Heroic by hand, including Heroic's Flatpak.
 
 If **Documents Configs** shows **Not Found**, start the game once so it creates its config files, then select the game folder again.
+
+</details>
+
+<details>
+<summary>Setting the Wine prefix by hand</summary>
+
+If Map Manager cannot find the game's prefix, such as for a game installed outside its prefix, name the prefix in a file called
+`memm-wine.ini`, next to `memm.ini`:
+
+```ini
+[Wine]
+Prefix=~/Games/mirrors-edge/prefix
+```
+
+The prefix is the folder that holds `drive_c`. For a Proton prefix, the folder that holds `pfx` works too. Restart Map Manager after changing the file.
+The setting is used instead of the prefix Map Manager would find on its own.
 
 </details>
 
@@ -129,8 +146,7 @@ If **Documents Configs** shows **Not Found**, start the game once so it creates 
 <details>
 <summary>Good to know</summary>
 
-- The storage line under the game folder names the drive as `/`, and shows the free space of the system drive, even when the maps are on another drive, such as a Steam Deck's SD card.
-- The game folder has to be inside a Wine prefix, or in a Steam library with a Proton prefix, for Map Manager to find the game's Documents folder.
+- The storage line under the game folder names the drive by the folder it is mounted at, such as `/` or a Steam Deck's `/run/media/deck/…` for an SD card.
 
 </details>
 

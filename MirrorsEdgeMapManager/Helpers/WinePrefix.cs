@@ -33,6 +33,46 @@ namespace MirrorsEdgeMapManager.Helpers
             IsProton = isProton;
         }
 
+        // The prefix the game runs in: the one set in memm-wine.ini, else the one found from the game folder,
+        // else the one Heroic set up for it. Returns null when none of them has one.
+        public static WinePrefix? ForGame(string? gameDirectoryPath) =>
+            ForGame(gameDirectoryPath, WinePrefixSetting.Read(), HeroicPrefixLocator.FindPrefixPath);
+
+        internal static WinePrefix? ForGame(string? gameDirectoryPath, string? prefixSetting, Func<string, string?> findHeroicPrefix) =>
+            AtPath(prefixSetting)
+            ?? Find(gameDirectoryPath)
+            ?? (string.IsNullOrWhiteSpace(gameDirectoryPath) ? null : AtPath(findHeroicPrefix(gameDirectoryPath)));
+
+        // The prefix in a folder, such as one set by hand or in Heroic's settings. A Proton prefix folder, such as Heroic makes
+        // for Proton or Steam's compatdata/17410, holds the Wine prefix in pfx. Returns null when the folder has no drive_c.
+        public static WinePrefix? AtPath(string? prefixPath)
+        {
+            if (string.IsNullOrWhiteSpace(prefixPath))
+                return null;
+
+            string path;
+            try
+            {
+                path = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(prefixPath.Trim()));
+            }
+            catch (Exception ex) when (ex is ArgumentException or PathTooLongException or NotSupportedException)
+            {
+                return null;
+            }
+
+            string pfx = System.IO.Path.Combine(path, "pfx");
+            if (Directory.Exists(System.IO.Path.Combine(pfx, "drive_c")))
+                path = pfx;
+
+            string driveC = System.IO.Path.Combine(path, "drive_c");
+            if (!Directory.Exists(driveC))
+                return null;
+
+            string normalized = path.Replace('\\', '/');
+            bool isSteamProton = normalized.EndsWith($"/steamapps/compatdata/{SteamAppId}/pfx", StringComparison.OrdinalIgnoreCase);
+            return new WinePrefix(path, ChooseUserName(driveC), isSteamProton);
+        }
+
         // Returns null when the game is not in a Steam library with a Proton prefix, nor inside a prefix's drive_c.
         public static WinePrefix? Find(string? gameDirectoryPath)
         {

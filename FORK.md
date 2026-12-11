@@ -64,7 +64,7 @@ The script also lists upstream changes to files that the fork owns outright, whe
 | Builds the unchanged upstream project with Avalonia | `build/Avalonia.BeforeSdk.targets`, `MirrorsEdgeMapManager/Directory.Build.props`, `MirrorsEdgeMapManager/Directory.Build.targets`, `MirrorsEdgeMapManager.slnx` |
 | WPF compatibility layer, so upstream's view model compiles unchanged | `MirrorsEdgeMapManager/Compat/` |
 | Avalonia interface and startup | `*.axaml`, `*.axaml.cs`, `*.Avalonia.cs`, `Program.cs`, `Helpers/DialogContent.cs`, `Helpers/UiThread.cs`, `Helpers/UrlLauncher.cs` |
-| Wine and Steam support, used by the edits below | `Helpers/WinePrefix.cs`, `GameDocuments.cs`, `WineRunner.cs`, `WineLaunchException.cs`, `SteamLibraryLocator.cs`, `SteamGameFolder.cs`, `ExecutableLocator.cs`, `PlatformSettingsLocation.cs`, `Services/WineGameLauncher.cs` |
+| Wine and Steam support, used by the edits below | `Helpers/WinePrefix.cs`, `WinePrefixSetting.cs`, `HeroicPrefixLocator.cs`, `GameDocuments.cs`, `WineRunner.cs`, `WineLaunchException.cs`, `SteamLibraryLocator.cs`, `SteamGameFolder.cs`, `ExecutableLocator.cs`, `PlatformSettingsLocation.cs`, `MountPoint.cs`, `Services/WineGameLauncher.cs` |
 | Packaging and tooling | `packaging/`, `tools/`, `mise.toml`, `global.json`, `.github/workflows/` |
 | Tests of the above | `MirrorsEdgeMapManager.Tests/` (upstream has no tests) |
 
@@ -79,11 +79,15 @@ Each edit is a line or two, so a conflict there is rare and quick to resolve.
 
 | File | Edit |
 | --- | --- |
-| `Services/PathService.cs` | Outside Windows, the game's Documents folder is in its Wine prefix (`GameDocuments`), instead of the user's. `MainWindow` passes it the game folder. |
+| `Services/PathService.cs` | Outside Windows, the game's Documents folder is in its Wine prefix (`GameDocuments`), instead of the user's. `MainWindow` passes it the game folder. A drive is named, and its free space found, by where it is mounted (`MountPoint`), as every path's root is `/`. |
 | `Services/ConfigurationService.cs` | `memm.ini` sits next to an AppImage, or in Application Support for the macOS app, as their own folders cannot be written to. |
 | `Services/GameService.cs` | Outside Windows, `LaunchGame` starts the game through Steam or the Wine that owns its prefix (`WineGameLauncher`). |
-| `ViewModels/MainViewModel.cs` | Outside Windows, the warning about launching a Steam copy outside Steam is skipped, because it always starts through Steam there. |
+| `ViewModels/MainViewModel.cs` | Outside Windows, the warning about launching a Steam copy outside Steam is skipped, because it always starts through Steam there. `PathsShareRoot` compares mounts (`MountPoint`), so maps moved to another drive are copied, as a folder cannot be renamed across drives there. |
 | `.gitignore` | Fork entries at the end. It merges with `merge=union`. |
+
+The game's prefix comes from `WinePrefix.ForGame`, for both the Documents folder and launching: the prefix set by hand in `memm-wine.ini`,
+else the one found from the game folder, else the one Heroic set up for it. The setting has a file of its own because upstream
+rewrites `memm.ini` with only its own keys.
 
 On a first launch outside Windows, `SteamGameFolder` saves a Steam copy's folder to `memm.ini` before upstream's view model
 reads it, so finding the game needs no edit.

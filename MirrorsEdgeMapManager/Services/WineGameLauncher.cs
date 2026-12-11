@@ -61,7 +61,7 @@ namespace MirrorsEdgeMapManager.Services
             if (string.IsNullOrWhiteSpace(binaries) || !Directory.Exists(binaries))
                 throw new WineLaunchException("Game executable not found");
 
-            WinePrefix? prefix = WinePrefix.Find(Path.GetDirectoryName(binaries));
+            WinePrefix? prefix = WinePrefix.ForGame(Path.GetDirectoryName(binaries));
 
             if (prefix?.IsProton == true || (isSteamCopy && prefix == null))
             {
