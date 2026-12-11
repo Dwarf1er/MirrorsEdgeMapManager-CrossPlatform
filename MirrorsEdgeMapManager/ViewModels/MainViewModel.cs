@@ -2050,6 +2050,10 @@ public partial class MainViewModel : ObservableObject
 
     private static bool PathsShareRoot(string sourcePath, string destinationPath)
     {
+        // Fork: outside Windows, every path's root is "/", so drives are told apart by where they are mounted (see FORK.md).
+        if (!OperatingSystem.IsWindows())
+            return Helpers.MountPoint.Find(sourcePath) == Helpers.MountPoint.Find(destinationPath);
+
         var sourceRoot = Path.GetPathRoot(Path.GetFullPath(sourcePath));
         var destinationRoot = Path.GetPathRoot(Path.GetFullPath(destinationPath));
         return string.Equals(sourceRoot, destinationRoot, StringComparison.OrdinalIgnoreCase);

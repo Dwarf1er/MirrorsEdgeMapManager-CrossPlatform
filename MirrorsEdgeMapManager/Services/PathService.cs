@@ -158,6 +158,10 @@ public class PathService
 
     public string GetDriveLetter(string path)
     {
+        // Fork: outside Windows, paths have no drive letter, so a drive is named by where it is mounted (see FORK.md).
+        if (!OperatingSystem.IsWindows())
+            return Helpers.MountPoint.Find(path);
+
         return Path.GetPathRoot(path) ?? "C:\\";
     }
 
@@ -165,6 +169,10 @@ public class PathService
     {
         try
         {
+            // Fork: outside Windows, every path's root is "/", so the drive is found from where it is mounted (see FORK.md).
+            if (!OperatingSystem.IsWindows())
+                return new DriveInfo(Helpers.MountPoint.Find(path)).AvailableFreeSpace;
+
             var drive = new DriveInfo(Path.GetPathRoot(path) ?? "C:\\");
             return drive.AvailableFreeSpace;
         }
