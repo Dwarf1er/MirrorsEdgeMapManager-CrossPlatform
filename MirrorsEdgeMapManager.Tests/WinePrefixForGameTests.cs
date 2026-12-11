@@ -83,6 +83,8 @@ namespace MirrorsEdgeMapManager.Tests
         [InlineData("[Wine]\n", null)]
         public void Setting_IsReadFromItsFile(string content, string? expected)
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "memm-wine.ini is only read outside Windows, where paths use /.");
+
             string home = Path.Combine(_temp.Path, "home");
             string file = Path.Combine(_temp.Path, WinePrefixSetting.FileName);
             File.WriteAllText(file, content);

@@ -3,6 +3,7 @@ using MirrorsEdgeMapManager.Tests.TestSupport;
 
 namespace MirrorsEdgeMapManager.Tests
 {
+    // Heroic's prefixes are only looked for outside Windows, where its files hold Unix paths.
     public sealed class HeroicPrefixLocatorTests : IDisposable
     {
         private readonly TempDirectory _temp = new();
@@ -25,6 +26,8 @@ namespace MirrorsEdgeMapManager.Tests
         [Fact]
         public void FindsThePrefixOfAGogGame()
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "Heroic\'s prefixes are only looked for outside Windows.");
+
             string game = Path.Combine(_temp.Path, "Games", "Heroic", "Mirrors Edge");
             Write("gog_store/installed.json", $$"""
                 {"installed": [
@@ -42,6 +45,8 @@ namespace MirrorsEdgeMapManager.Tests
         [Fact]
         public void FindsThePrefixOfAGameAddedByHand()
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "Heroic\'s prefixes are only looked for outside Windows.");
+
             string game = Path.Combine(_temp.Path, "Games", "mirrors edge");
             Write("sideload_apps/library.json", $$$"""
                 {"games": [{"app_name": "abc123", "runner": "sideload", "install": {"executable": "{{{game}}}/Binaries/MirrorsEdge.exe", "platform": "windows"}}]}
@@ -54,6 +59,8 @@ namespace MirrorsEdgeMapManager.Tests
         [Fact]
         public void ReturnsNull_ForAGameHeroicDoesNotKnow()
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "Heroic\'s prefixes are only looked for outside Windows.");
+
             Write("gog_store/installed.json", """{"installed": [{"appName": "1207658680", "install_path": "/elsewhere/mirrors edge"}]}""");
             Write("GamesConfig/1207658680.json", """{"1207658680": {"winePrefix": "/prefixes/me"}}""");
 
@@ -63,6 +70,8 @@ namespace MirrorsEdgeMapManager.Tests
         [Fact]
         public void ReturnsNull_ForBrokenFiles()
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "Heroic\'s prefixes are only looked for outside Windows.");
+
             string game = Path.Combine(_temp.Path, "mirrors edge");
             Write("gog_store/installed.json", $$"""{"installed": [{"appName": "1207658680", "install_path": "{{game}}"}]}""");
             Write("GamesConfig/1207658680.json", "{ not json");

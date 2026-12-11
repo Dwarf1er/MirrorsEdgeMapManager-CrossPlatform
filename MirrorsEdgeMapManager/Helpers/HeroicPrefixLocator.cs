@@ -74,7 +74,7 @@ namespace MirrorsEdgeMapManager.Helpers
                         }
 
                         if (Normalize(GetString(install, "install_path")) == game
-                            || Normalize(GetString(install, "executable")) is { } executable && executable.StartsWith(game + "/", StringComparison.Ordinal))
+                            || Normalize(GetString(install, "executable")) is { } executable && executable.StartsWith(game + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                         {
                             return appName;
                         }
