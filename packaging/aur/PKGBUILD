@@ -1,0 +1,33 @@
+# Maintainer: Antoine Poulin
+#
+# Installs the self-contained linux-x64 release build with its menu entry and icon.
+# After tagging a release, bump pkgver (the tag with "-" as "_") and run `updpkgsums`.
+pkgname=mirrors-edge-map-manager-bin
+pkgver=2.1.0_avalonia.1
+pkgrel=1
+pkgdesc="Download, install and manage custom maps for Mirror's Edge"
+arch=('x86_64')
+url='https://github.com/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform'
+license=('MIT')
+depends=('fontconfig' 'icu' 'libice' 'libsm' 'libx11' 'openssl')
+provides=('mirrors-edge-map-manager')
+conflicts=('mirrors-edge-map-manager')
+options=('!strip' '!debug')
+
+_tag="${pkgver//_/-}"
+_raw="https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeMapManager-CrossPlatform/$_tag"
+source=("MirrorsEdgeMapManager-$_tag-linux-x64.tar.gz::$url/releases/download/$_tag/MirrorsEdgeMapManager-linux-x64.tar.gz"
+        "LICENSE-$_tag::$_raw/LICENSE"
+        "mirrors-edge-map-manager-$_tag.desktop::$_raw/packaging/linux/mirrors-edge-map-manager.desktop"
+        "mirrors-edge-map-manager-$_tag.png::$_raw/packaging/linux/mirrors-edge-map-manager.png")
+sha256sums=('9831e16435eb539448a6d7d04467994db7ea16d63ecd3205ac7e5e5f7ef91d2c'
+            'ec54715409067c50d1f85cd4c53606aaed266015a54eb3afee63f4a4ddda99b0'
+            'f110dfeda243d0bf906fc496d5967f87b2f5d3e2738f6a0ac6503d62dd927b56'
+            '8597ab518fdfb396e6d6236a55dc6411f8929762cc9d38dd1780a5ab6a97f11b')
+
+package() {
+  install -Dm755 "$srcdir/Mirror's Edge Map Manager" "$pkgdir/usr/bin/mirrors-edge-map-manager"
+  install -Dm644 "$srcdir/mirrors-edge-map-manager-$_tag.desktop" "$pkgdir/usr/share/applications/mirrors-edge-map-manager.desktop"
+  install -Dm644 "$srcdir/mirrors-edge-map-manager-$_tag.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/mirrors-edge-map-manager.png"
+  install -Dm644 "$srcdir/LICENSE-$_tag" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
