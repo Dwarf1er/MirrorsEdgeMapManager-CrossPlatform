@@ -82,7 +82,7 @@ Each edit is a line or two, so a conflict there is rare and quick to resolve.
 | File | Edit |
 | --- | --- |
 | `Services/PathService.cs` | Outside Windows, the game's Documents folder is in its Wine prefix (`GameDocuments`), instead of the user's. `MainWindow` passes it the game folder. A drive is named, and its free space found, by where it is mounted (`MountPoint`), as every path's root is `/`. |
-| `Services/ConfigurationService.cs` | `memm.ini` sits next to an AppImage, or in Application Support for the macOS app, as their own folders cannot be written to. |
+| `Services/ConfigurationService.cs` | `memm.ini` sits next to an AppImage, in Application Support for the macOS app, or in `~/.config/mirrors-edge-map-manager` for a read-only Linux install such as a package, as their own folders cannot be written to. |
 | `Services/GameService.cs` | Outside Windows, `LaunchGame` starts the game through Steam or the Wine that owns its prefix (`WineGameLauncher`). |
 | `ViewModels/MainViewModel.cs` | Outside Windows, the warning about launching a Steam copy outside Steam is skipped, because it always starts through Steam there. `PathsShareRoot` compares mounts (`MountPoint`), so maps moved to another drive are copied, as a folder cannot be renamed across drives there. |
 | `.gitignore` | Fork entries at the end. It merges with `merge=union`. |

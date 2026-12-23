@@ -13,7 +13,10 @@ namespace MirrorsEdgeMapManager.Helpers
                 fileName,
                 Environment.GetEnvironmentVariable("APPIMAGE"),
                 OperatingSystem.IsMacOS(),
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                OperatingSystem.IsLinux() && !IsWritable(baseDirectory)
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+                    : null);
 
             // Upstream saves without creating the folder, and only Application Support's subfolder can be missing.
             try
@@ -29,7 +32,8 @@ namespace MirrorsEdgeMapManager.Helpers
             return path;
         }
 
-        internal static string Resolve(string baseDirectory, string fileName, string? appImagePath, bool isMacOs, string homeDirectory)
+        // A Linux package installs into a read-only folder, so its file goes in ~/.config (readOnlyConfigHome is set only then).
+        internal static string Resolve(string baseDirectory, string fileName, string? appImagePath, bool isMacOs, string homeDirectory, string? readOnlyConfigHome = null)
         {
             if (!string.IsNullOrWhiteSpace(appImagePath) && Path.GetDirectoryName(appImagePath) is { Length: > 0 } appImageDirectory)
                 return Path.Combine(appImageDirectory, fileName);
@@ -38,7 +42,23 @@ namespace MirrorsEdgeMapManager.Helpers
             if (isMacOs && normalized.Contains(".app/Contents/MacOS", StringComparison.Ordinal))
                 return Path.Combine(homeDirectory, "Library", "Application Support", "MirrorsEdgeMapManager", fileName);
 
+            if (!string.IsNullOrEmpty(readOnlyConfigHome))
+                return Path.Combine(readOnlyConfigHome, "mirrors-edge-map-manager", fileName);
+
             return Path.Combine(baseDirectory, fileName);
+        }
+
+        internal static bool IsWritable(string directory)
+        {
+            try
+            {
+                using (File.Create(Path.Combine(directory, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose)) { }
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
     }
 }

@@ -7,6 +7,31 @@ namespace MirrorsEdgeMapManager.Tests
         private const string FileName = "memm.ini";
 
         [Fact]
+        public void Resolve_KeepsAReadOnlyInstallsFileInTheConfigFolder()
+        {
+            string config = Path.Combine(Path.GetTempPath(), "home", ".config");
+
+            Assert.Equal(Path.Combine(config, "mirrors-edge-map-manager", FileName),
+                PlatformSettingsLocation.Resolve("/opt/mirrors-edge-map-manager/", FileName, null, isMacOs: false, "/home/player", config));
+        }
+
+        [Fact]
+        public void IsWritable_TellsAWritableFolderFromAMissingOne()
+        {
+            DirectoryInfo temp = Directory.CreateTempSubdirectory();
+            try
+            {
+                Assert.True(PlatformSettingsLocation.IsWritable(temp.FullName));
+                Assert.False(PlatformSettingsLocation.IsWritable(Path.Combine(temp.FullName, "missing")));
+                Assert.Empty(temp.GetFiles());
+            }
+            finally
+            {
+                temp.Delete(recursive: true);
+            }
+        }
+
+        [Fact]
         public void Resolve_KeepsTheFileNextToTheExecutable()
         {
             string baseDirectory = Path.Combine(Path.GetTempPath(), "MapManager");
